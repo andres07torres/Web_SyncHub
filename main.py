@@ -59,12 +59,17 @@ async def process_github_event(payload: dict):
 
             if pr.get("merged") is True and base_branch in ["main", "master", "pruebas"]:
 
+                commit_sha = pr.get("merge_commit_sha") or pr["head"]["sha"]
+                commit_short = commit_sha[:7]
+                merged_at = pr.get("merged_at", "")[:19].replace("T", " ") if pr.get("merged_at") else ""
+                commit_url = f"{pr['html_url'].split('/pull/')[0]}/commit/{commit_sha}"
                 mensaje = (
                     f"🚀 <b>Nuevo Merge a {base_branch}!</b>\n\n"
                     f"👨‍💻 <b>Autor:</b> {pr['user']['login']}\n"
                     f"📁 <b>Repositorio:</b> {payload['repository']['name']}\n"
                     f"🔀 <b>Ramas:</b> <code>{head_branch}</code> ➔ <code>{base_branch}</code>\n"
-                    f"📝 <b>PR:</b> <a href='{pr['html_url']}'>{pr['title']}</a>"
+                    f"📝 <b>PR:</b> <a href='{pr['html_url']}'>{pr['title']}</a>\n"
+                    f"✅ <b>Commit:</b> <a href='{commit_url}'>{commit_short}</a> — {merged_at}"
                 )
 
                 url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
