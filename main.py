@@ -2,6 +2,8 @@ import logging
 import os
 import hmac
 import hashlib
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Header, HTTPException, BackgroundTasks, Depends
@@ -61,7 +63,13 @@ async def process_github_event(payload: dict):
 
                 commit_sha = pr.get("merge_commit_sha") or pr["head"]["sha"]
                 commit_short = commit_sha[:7]
-                merged_at = pr.get("merged_at", "")[:19].replace("T", " ") if pr.get("merged_at") else ""
+                merged_at_raw = pr.get("merged_at", "")
+                if merged_at_raw:
+                    dt_utc = datetime.fromisoformat(merged_at_raw.replace("Z", "+00:00"))
+                    dt_ec = dt_utc.astimezone(ZoneInfo("America/Guayaquil"))
+                    merged_at = dt_ec.strftime("%d/%m/%Y %H:%M")
+                else:
+                    merged_at = ""
                 commit_url = f"{pr['html_url'].split('/pull/')[0]}/commit/{commit_sha}"
                 mensaje = (
                     f"🚀 <b>Nuevo Merge!</b>\n\n"
