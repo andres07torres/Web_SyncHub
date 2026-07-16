@@ -64,7 +64,7 @@ async def process_github_event(payload: dict):
                 merged_at = pr.get("merged_at", "")[:19].replace("T", " ") if pr.get("merged_at") else ""
                 commit_url = f"{pr['html_url'].split('/pull/')[0]}/commit/{commit_sha}"
                 mensaje = (
-                    f"🚀 <b>Nuevo Merge a {base_branch}!</b>\n\n"
+                    f"🚀 <b>Nuevo Merge!</b>\n\n"
                     f"👨‍💻 <b>Autor:</b> {pr['user']['login']}\n"
                     f"📁 <b>Repositorio:</b> {payload['repository']['name']}\n"
                     f"🔀 <b>Ramas:</b> <code>{head_branch}</code> ➔ <code>{base_branch}</code>\n"
